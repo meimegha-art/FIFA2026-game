@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FIFA 2026 Tabletop — Tournament Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1a12; --panel:#122419; --panel2:#17301f; --line:#264432;
+    --text:#eef6ef; --muted:#9fbcaa; --gold:#f2c744; --goldDim:#8a6f22;
+    --green:#2fae66; --red:#e2543d; --blue:#4fa3ff; --pitch:#0e2417;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; background:var(--bg); color:var(--text); font-family:'Inter',system-ui,sans-serif; }
+  .mono{ font-family:'IBM Plex Mono',monospace; }
+  ::selection{ background:#1d4a30; }
+  ::-webkit-scrollbar{ width:10px; height:10px; }
+  ::-webkit-scrollbar-thumb{ background:#264432; border-radius:6px; }
+  button{ font-family:inherit; cursor:pointer; }
+  input, select{ font-family:inherit; }
+  a{ color:var(--blue); }
+  #app{ max-width:1180px; margin:0 auto; padding:20px 20px 60px; }
+
+  .hdr{ display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:18px; flex-wrap:wrap; }
+  .hdr h1{ font-size:22px; margin:0; letter-spacing:.3px; }
+  .hdr h1 span{ color:var(--gold); }
+  .hdr .sub{ color:var(--muted); font-size:12.5px; margin-top:2px; }
+  .btn{ background:var(--panel2); border:1px solid var(--line); color:var(--text); border-radius:8px; padding:8px 14px; font-size:13px; font-weight:600; transition:background .15s; }
+  .btn:hover{ background:#1e3d28; }
+  .btn.gold{ background:var(--gold); color:#1a1400; border-color:var(--gold); }
+  .btn.gold:hover{ background:#ffd968; }
+  .btn.danger{ background:transparent; border-color:#5a3025; color:#ff8a70; }
+  .btn.danger:hover{ background:#2a1712; }
+  .btn.small{ padding:4px 9px; font-size:11.5px; border-radius:6px; }
+  .btn:disabled{ opacity:.35; cursor:not-allowed; }
+
+  .tabs{ display:flex; gap:6px; margin-bottom:18px; flex-wrap:wrap; border-bottom:1px solid var(--line); padding-bottom:10px; }
+  .tab{ background:transparent; border:1px solid transparent; color:var(--muted); padding:7px 13px; border-radius:20px; font-size:13px; font-weight:600; }
+  .tab:hover{ color:var(--text); }
+  .tab.active{ background:var(--panel2); border-color:var(--line); color:var(--gold); }
+
+  .card{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:16px; }
+  .card h2{ font-size:14px; margin:0 0 12px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); display:flex; align-items:center; gap:8px; justify-content:space-between; }
+  .card h2 .h2r{ text-transform:none; letter-spacing:0; font-weight:500; }
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  @media (max-width:820px){ .grid2,.grid3{ grid-template-columns:1fr; } }
+
+  table{ width:100%; border-collapse:collapse; font-size:13px; }
+  th{ text-align:left; color:var(--muted); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.4px; padding:6px 8px; border-bottom:1px solid var(--line); }
+  td{ padding:8px; border-bottom:1px solid #1c3524; vertical-align:middle; }
+  tr.eliminated td{ opacity:.45; }
+  tr.eliminated .name{ text-decoration:line-through; }
+
+  .badge{ display:inline-block; padding:2px 8px; border-radius:20px; font-size:10.5px; font-weight:700; letter-spacing:.3px; }
+  .badge.t1{ background:#274a2f; color:#7fe0a0; }
+  .badge.t2{ background:#3d3a1e; color:var(--gold); }
+  .badge.t3{ background:#432121; color:#ff9c85; }
+  .badge.host{ background:#1b3550; color:var(--blue); }
+  .badge.susp{ background:#432121; color:#ff8a70; }
+  .money{ font-weight:700; font-family:'IBM Plex Mono',monospace; }
+  .money.pos{ color:#7fe0a0; }
+  .money.neg{ color:#ff8a70; }
+  .powers-list{ display:flex; flex-wrap:wrap; gap:4px; max-width:260px; }
+  .power-chip{ background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:2px 7px; font-size:11px; color:var(--muted); }
+  .power-chip b{ color:var(--text); }
+
+  select, input[type=number], input[type=text]{ background:var(--panel2); border:1px solid var(--line); color:var(--text); border-radius:6px; padding:6px 8px; font-size:13px; }
+  input[type=number]{ width:58px; text-align:center; }
+  label.f{ display:flex; flex-direction:column; gap:4px; font-size:11.5px; color:var(--muted); }
+
+  .matchup{ display:grid; grid-template-columns:1fr auto 1fr; gap:14px; align-items:start; }
+  .teamPanel{ background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:12px; }
+  .teamPanel .tname{ font-size:16px; font-weight:800; margin-bottom:4px; }
+  .vs{ align-self:center; font-size:13px; color:var(--muted); font-weight:700; padding-top:30px; }
+  .scoreRow{ display:flex; gap:10px; align-items:center; margin:6px 0; }
+  .scoreRow label{ font-size:12px; color:var(--muted); width:78px; }
+
+  .activity-item{ display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px solid #1c3524; font-size:12.5px; }
+  .activity-item .t{ color:var(--muted); font-size:11px; white-space:nowrap; }
+
+  .bracket-round{ margin-bottom:14px; }
+  .bracket-round h3{ font-size:12px; color:var(--gold); text-transform:uppercase; letter-spacing:.5px; margin:0 0 8px; }
+  .match-card{ background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:8px; font-size:13px; }
+  .match-card .row{ display:flex; justify-content:space-between; }
+  .match-card .winner{ color:var(--gold); font-weight:700; }
+
+  .rule-sec{ margin-bottom:14px; }
+  .rule-sec h3{ font-size:13px; margin:0 0 6px; color:var(--gold); }
+  .rule-sec ul{ margin:0; padding-left:18px; font-size:13px; line-height:1.6; color:#d7e6dc; }
+  .rule-sec li b{ color:var(--text); }
+
+  .stack{ display:flex; flex-direction:column; gap:8px; }
+  .row-between{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+  .muted{ color:var(--muted); }
+  .empty{ color:var(--muted); font-size:13px; padding:10px 0; }
+  hr.sep{ border:none; border-top:1px solid var(--line); margin:12px 0; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+  'use strict';
+
+  /* ---------------- constants ---------------- */
+  var STORAGE_KEY = 'fifa2026_tabletop_v1';
+  var GOAL_BONUS = 2, WIN_BONUS = 15, YELLOW_FINE = 1, VAR_FAIL_FINE = 2;
+  var TRANSFER_PRICES = { 1:8, 2:14, 3:22 };
+  var TIER_LABEL = { 1:'Tier 1 · Underdog', 2:'Tier 2 · Heavy Hitter', 3:'Tier 3 · Elite Giant' };
+  var ROUNDS = ['Round of 32','Round of 16','Quarterfinal','Semifinal','Final'];
+  var ROUND_TIER = { 'Round of 32':1, 'Round of 16':1, 'Quarterfinal':2, 'Semifinal':3, 'Final':3 };
+  var STADIUM_ITEMS = [
+    { id:'metlife', flag:'🇺🇸', label:'US MetLife Turf', desc:'Place a sticky note on the opponent’s side as a physical ball bump.', cost:6, limit:null, per:'no limit' },
+    { id:'azteca', flag:'🇲🇽', label:'Azteca Altitude', desc:'Blow hard across the table while the opponent shoots.', cost:8, limit:2, per:'~1/half, 2/match' },
+    { id:'bcplace', flag:'🇨🇦', label:'BC Place Fans', desc:'Slap the table surface to shake the ball right as the opponent flicks.', cost:10, limit:2, per:'2/match' }
+  ];
+
+  function uid(p){ return p + Math.random().toString(36).slice(2,9); }
+  function num(v){ v = parseInt(v,10); return isNaN(v) ? 0 : v; }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function fmtMoney(n){
+    var sign = n < 0 ? '-' : '';
+    return sign + '$' + Math.abs(n) + 'M';
+  }
+  function moneyClass(n){ return n > 0 ? 'pos' : (n < 0 ? 'neg' : ''); }
+
+  var COUNTRY_ADVANTAGES = [
+    { flag:'🇨🇦', name:'Canada', power:'Frost Slide', desc:'Slide hand flat to knock opponent’s ball out of bounds (1/half).' },
+    { flag:'🇲🇦', name:'Morocco', power:'Off-Hand Curse', desc:'Opponent must use their non-dominant hand to flick against you.' },
+    { flag:'🇵🇾', name:'Paraguay', power:'Freeze Steal', desc:'Shout "Freeze!" to stop opponent’s turn and steal the ball (1/half).' },
+    { flag:'🇫🇷', name:'France', power:'Rocket Strike', desc:'1 ultra-powerful, high-velocity flick strike allowed (1/half).' },
+    { flag:'🇧🇷', name:'Brazil', power:'Edge Bounce', desc:'Bounce ball off table edge to get +1 bonus flick to your turn.' },
+    { flag:'🇳🇴', name:'Norway', power:'Double Chip', desc:'Stationary ball chip into cup counts as 2 goals.' },
+    { flag:'🇲🇽', name:'Mexico', power:'Gentle Breeze Curse', desc:'Opponent must blow gently on the ball before every single flick.' },
+    { flag:'🏴', name:'England', power:'Foul Free Kick', desc:'Get a free center shot on any opponent foul.' },
+    { flag:'🇵🇹', name:'Portugal', power:'Last Stand Wall', desc:'Forearm defense wall unlocked if losing in the final 1 minute.' },
+    { flag:'🇪🇸', name:'Spain', power:'Four-Flick Setup', desc:'Get 4 flicks per turn, but cannot shoot on flicks 1 or 2.' },
+    { flag:'🇺🇸', name:'USA', power:'VAR Retake', desc:'Force a "VAR Review" to make opponent retake a successful shot.' },
+    { flag:'🇧🇪', name:'Belgium', power:'Instant Counter', desc:'Shoot directly from your own goal line instantly after a cup save.' },
+    { flag:'🇦🇷', name:'Argentina', power:'Flick Rewind', desc:'Rewind time to completely retry 1 bad flick (1/half).' },
+    { flag:'🇪🇬', name:'Egypt', power:'Shootout Master', desc:'You take 6 penalties instead of 5.' },
+    { flag:'🇨🇭', name:'Switzerland', power:'Small Goal', desc:'Permanently shrink your hand-goal by two finger-widths.' },
+    { flag:'🇨🇴', name:'Colombia', power:'Coin Blockade', desc:'Place a physical coin on the center line to block opponent paths.' }
+  ];
+
+  function team(name, flag, tier, host, powerName, powerDesc){
+    return { id: uid('t'), name:name, flag:flag, tier:tier, host:!!host, balance:0, yellowCards:0,
+      eliminated:false, suspended:false, powers:[ { name:powerName, tier:tier, source:'Starting power', desc:powerDesc||'' } ] };
+  }
+
+  var TEAM_TIERS = { Canada:1, Morocco:1, Paraguay:1, France:3, Brazil:3, Norway:1, Mexico:2, England:3,
+    Portugal:3, Spain:3, USA:2, Belgium:2, Argentina:3, Egypt:1, Switzerland:2, Colombia:2 };
+  var HOST_NATIONS = { USA:true, Mexico:true, Canada:true };
+
+  function defaultTeams(){
+    return COUNTRY_ADVANTAGES.map(function(c){
+      return team(c.name, c.flag, TEAM_TIERS[c.name] || 1, !!HOST_NATIONS[c.name], c.power, c.desc);
+    });
+  }
+
+  function defaultLive(teams){
+    return { round: ROUNDS[0], teamA: teams && teams[0] ? teams[0].id : null,
+      teamB: teams && teams[1] ? teams[1].id : null, varA:0, varB:0, stadiumUsage:{} };
+  }
+
+  function defaultState(){
+    var teams = defaultTeams();
+    return { teams: teams, matches: [], activity: [], live: defaultLive(teams), ui:{ tab:'live' } };
+  }
+
+  function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  function load(){
+    try{ var raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : null; }
+    catch(e){ return null; }
+  }
+
+  /* ---------------- state ---------------- */
+  var state = load() || defaultState();
+
+  function getTeam(id){ for(var i=0;i<state.teams.length;i++){ if(state.teams[i].id===id) return state.teams[i]; } return null; }
+  function activeTeams(){ return state.teams.filter(function(t){ return !t.eliminated; }); }
+  function eliminatedTeams(){ return state.teams.filter(function(t){ return t.eliminated; }); }
+
+  function addActivity(text, teamId, amount){
+    state.activity.unshift({ id: uid('a'), ts: Date.now(), text: text, teamId: teamId||null, amount: (amount==null?null:amount) });
+  }
+
+  /* ---------------- actions ---------------- */
+
+  function saveMatch(){
+    var L = state.live;
+    if(!L.teamA || !L.teamB || L.teamA===L.teamB){ alert('Pick two different teams for this matchup.'); return; }
+    var teamA = getTeam(L.teamA), teamB = getTeam(L.teamB);
+    var regA = num(document.getElementById('regA').value), regB = num(document.getElementById('regB').value);
+    var etA = num(document.getElementById('etA').value), etB = num(document.getElementById('etB').value);
+    var penA = num(document.getElementById('penA').value), penB = num(document.getElementById('penB').value);
+
+    var goalsA = regA + etA, goalsB = regB + etB;
+    var totalA = goalsA + penA, totalB = goalsB + penB;
+    if(totalA === totalB){ alert('Scores are level — resolve with penalties / sudden death before saving.'); return; }
+
+    if(goalsA > 0){ teamA.balance += goalsA*GOAL_BONUS; addActivity(teamA.name+' scored '+goalsA+' goal(s)', teamA.id, goalsA*GOAL_BONUS); }
+    if(goalsB > 0){ teamB.balance += goalsB*GOAL_BONUS; addActivity(teamB.name+' scored '+goalsB+' goal(s)', teamB.id, goalsB*GOAL_BONUS); }
+
+    var winner = totalA > totalB ? teamA : teamB;
+    var loser = winner === teamA ? teamB : teamA;
+
+    winner.balance += WIN_BONUS;
+    addActivity(winner.name+' advances past '+loser.name+' ('+totalA+'-'+totalB+')', winner.id, WIN_BONUS);
+
+    var roundTier = ROUND_TIER[L.round] || 1;
+    var absorbedCount = loser.powers.length;
+    loser.powers.forEach(function(p){
+      var newTier = Math.max(p.tier, roundTier);
+      winner.powers.push({ name: p.name, tier: newTier, source: 'Absorbed from '+loser.name });
+    });
+    loser.eliminated = true;
+    if(absorbedCount > 0){ addActivity(winner.name+' absorbed '+absorbedCount+' power(s) from '+loser.name, winner.id); }
+
+    if(teamA.suspended){ teamA.suspended = false; addActivity(teamA.name+'’s suspension has been served', teamA.id); }
+    if(teamB.suspended){ teamB.suspended = false; addActivity(teamB.name+'’s suspension has been served', teamB.id); }
+
+    state.matches.push({ id: uid('m'), round: L.round, teamA: teamA.id, teamB: teamB.id,
+      regA:regA, regB:regB, etA:etA, etB:etB, penA:penA, penB:penB, winner: winner.id, ts: Date.now() });
+
+    var remaining = activeTeams();
+    state.live = defaultLive(remaining);
+    save(); render();
+  }
+
+  function resetLive(){
+    state.live.varA = 0; state.live.varB = 0; state.live.stadiumUsage = {};
+    save(); render();
+  }
+
+  function useVar(side, result){
+    var L = state.live;
+    if(!L.teamA || !L.teamB) return;
+    var key = side==='A' ? 'varA' : 'varB';
+    if(L[key] >= 2) return;
+    L[key]++;
+    var teamId = side==='A' ? L.teamA : L.teamB;
+    var oppId = side==='A' ? L.teamB : L.teamA;
+    var t = getTeam(teamId), opp = getTeam(oppId);
+    if(result === 'fail'){
+      t.balance -= VAR_FAIL_FINE;
+      addActivity(t.name+' lost a VAR challenge — '+(opp?opp.name:'opponent')+' gets a bonus flick next turn', t.id, -VAR_FAIL_FINE);
+    } else {
+      addActivity(t.name+'’s VAR challenge was upheld', t.id);
+    }
+    save(); render();
+  }
+
+  function addYellow(teamId){
+    var t = getTeam(teamId); if(!t) return;
+    t.yellowCards++; t.balance -= YELLOW_FINE;
+    addActivity(t.name+' received a yellow card', t.id, -YELLOW_FINE);
+    if(t.yellowCards > 0 && t.yellowCards % 2 === 0){
+      t.suspended = true;
+      addActivity(t.name+' suspended — power disabled for their next match (2 yellow cards)', t.id);
+    }
+    save(); render();
+  }
+
+  function buyPower(fromTeamId, powerIndex, buyerTeamId){
+    if(!buyerTeamId) return;
+    var from = getTeam(fromTeamId), buyer = getTeam(buyerTeamId);
+    var power = from.powers[powerIndex];
+    if(!power || !buyer) return;
+    var price = TRANSFER_PRICES[power.tier];
+    if(buyer.balance < price){ if(!confirm(buyer.name+'’s balance will go negative ('+fmtMoney(buyer.balance-price)+'). Continue?')) return; }
+    buyer.balance -= price;
+    buyer.powers.push({ name: power.name, tier: power.tier, source: 'Bought from '+from.name+' ($'+price+'M)' });
+    addActivity(buyer.name+' bought "'+power.name+'" from '+from.name+' for $'+price+'M', buyer.id, -price);
+    save(); render();
+  }
+
+  function buyStadiumItem(itemId){
+    var L = state.live;
+    var teamA = getTeam(L.teamA), teamB = getTeam(L.teamB);
+    if(!teamA || !teamB) return;
+    var host = teamA.host && !teamB.host ? teamA : (teamB.host && !teamA.host ? teamB : null);
+    var target = host === teamA ? teamB : teamA;
+    if(!host){ return; }
+    var item = STADIUM_ITEMS.filter(function(i){ return i.id===itemId; })[0];
+    var used = L.stadiumUsage[itemId] || 0;
+    if(item.limit != null && used >= item.limit) return;
+    if(host.balance < item.cost){ if(!confirm(host.name+'’s balance will go negative. Continue?')) return; }
+    host.balance -= item.cost;
+    L.stadiumUsage[itemId] = used + 1;
+    addActivity(host.name+' deployed '+item.label+' vs '+target.name, host.id, -item.cost);
+    save(); render();
+  }
+
+  function adjustBalance(teamId, delta){
+    var t = getTeam(teamId); if(!t) return;
+    t.balance += delta;
+    addActivity('Manual adjustment for '+t.name, t.id, delta);
+    save(); render();
+  }
+
+  function addTeam(){
+    var name = document.getElementById('newName').value.trim();
+    if(!name){ alert('Enter a team name.'); return; }
+    var flag = document.getElementById('newFlag').value.trim() || '⚽';
+    var tier = num(document.getElementById('newTier').value) || 1;
+    var host = document.getElementById('newHost').checked;
+    var power = document.getElementById('newPower').value.trim() || 'Unnamed Power';
+    var powerDesc = document.getElementById('newPowerDesc').value.trim();
+    var bal = num(document.getElementById('newBalance').value);
+    var t = team(name, flag, tier, host, power, powerDesc);
+    t.balance = bal;
+    state.teams.push(t);
+    if(!state.live.teamA) state.live.teamA = t.id; else if(!state.live.teamB) state.live.teamB = t.id;
+    addActivity(name+' joined the tournament', t.id);
+    save(); render();
+  }
+
+  function removeTeam(teamId){
+    var t = getTeam(teamId); if(!t) return;
+    if(!confirm('Remove '+t.name+' completely? This cannot be undone.')) return;
+    state.teams = state.teams.filter(function(x){ return x.id!==teamId; });
+    if(state.live.teamA===teamId) state.live.teamA = null;
+    if(state.live.teamB===teamId) state.live.teamB = null;
+    save(); render();
+  }
+
+  function toggleHost(teamId){
+    var t = getTeam(teamId); if(!t) return;
+    t.host = !t.host; save(); render();
+  }
+
+  function setTier(teamId, tier){
+    var t = getTeam(teamId); if(!t) return;
+    t.tier = num(tier); save(); render();
+  }
+
+  function resetTournament(){
+    if(!confirm('Reset the entire tournament? This wipes all teams, balances, powers and history back to the default roster.')) return;
+    state = defaultState(); save(); render();
+  }
+
+  function setTab(tab){ state.ui.tab = tab; save(); render(); }
+  function setLiveField(field, value){ state.live[field] = value; save(); render(); }
+
+  /* ---------------- render ---------------- */
+
+  function render(){
+    var app = document.getElementById('app');
+    app.innerHTML = header() + tabsHtml() + tabBody();
+    wireGlobal();
+  }
+
+  function header(){
+    return '' +
+      '<div class="hdr">' +
+        '<div><h1>⚽ FIFA <span>2026</span> Tabletop Dashboard</h1>' +
+        '<div class="sub">Physical soccer tournament tracker — goals, absorption, discipline &amp; transfer market</div></div>' +
+        '<button class="btn danger" data-act="reset-tournament">Reset Tournament</button>' +
+      '</div>';
+  }
+
+  function tabsHtml(){
+    var tabs = [
+      ['live','🎮 Live Match'],
+      ['teams','📊 Teams &amp; Bank'],
+      ['market','💱 Transfer Market'],
+      ['stadium','🏟️ Stadium Shop'],
+      ['bracket','🏆 Bracket &amp; Log'],
+      ['rules','📘 Rulebook']
+    ];
+    var cur = state.ui.tab;
+    var html = '<div class="tabs">';
+    tabs.forEach(function(t){
+      html += '<button class="tab'+(cur===t[0]?' active':'')+'" data-act="set-tab" data-tab="'+t[0]+'">'+t[1]+'</button>';
+    });
+    html += '</div>';
+    return html;
+  }
+
+  function tabBody(){
+    switch(state.ui.tab){
+      case 'teams': return teamsTab();
+      case 'market': return marketTab();
+      case 'stadium': return stadiumTab();
+      case 'bracket': return bracketTab();
+      case 'rules': return rulesTab();
+      default: return liveTab();
+    }
+  }
+
+  function teamOption(t, sel){
+    return '<option value="'+t.id+'"'+(t.id===sel?' selected':'')+'>'+esc(t.flag)+' '+esc(t.name)+'</option>';
+  }
+
+  function powerChips(team){
+    if(!team.powers.length) return '<span class="muted" style="font-size:12px;">none</span>';
+    return '<div class="powers-list">' + team.powers.map(function(p){
+      var tip = (p.desc ? p.desc+' — ' : '') + p.source;
+      return '<span class="power-chip" title="'+esc(tip)+'"><b>'+esc(p.name)+'</b> · T'+p.tier+'</span>';
+    }).join('') + '</div>';
+  }
+
+  function teamPanel(team, side){
+    if(!team) return '<div class="teamPanel"><div class="muted">Pick a team</div></div>';
+    return '' +
+      '<div class="teamPanel">' +
+        '<div class="tname">'+esc(team.flag)+' '+esc(team.name)+'</div>' +
+        '<div style="margin-bottom:6px;">' +
+          '<span class="badge t'+team.tier+'">'+TIER_LABEL[team.tier]+'</span> ' +
+          (team.host ? '<span class="badge host">🏟️ Host</span> ' : '') +
+          (team.suspended ? '<span class="badge susp">🚫 Power disabled</span>' : '') +
+        '</div>' +
+        '<div class="mono money '+moneyClass(team.balance)+'" style="font-size:18px;">'+fmtMoney(team.balance)+'</div>' +
+        '<div class="muted" style="font-size:11px;margin:6px 0 4px;">Powers</div>' +
+        powerChips(team) +
+        '<hr class="sep">' +
+        '<div class="row-between">' +
+          '<span class="muted" style="font-size:12px;">Yellow cards: '+team.yellowCards+'</span>' +
+          '<button class="btn small" data-act="yellow" data-team="'+team.id+'">+ 🟨 Card</button>' +
+        '</div>' +
+        '<div class="row-between" style="margin-top:8px;">' +
+          '<span class="muted" style="font-size:12px;">VAR used: '+(side==='A'?state.live.varA:state.live.varB)+'/2</span>' +
+          '<span>' +
+            '<button class="btn small" data-act="var" data-side="'+side+'" data-result="pass" '+((side==='A'?state.live.varA:state.live.varB)>=2?'disabled':'')+'>✅ Upheld</button> ' +
+            '<button class="btn small" data-act="var" data-side="'+side+'" data-result="fail" '+((side==='A'?state.live.varA:state.live.varB)>=2?'disabled':'')+'>❌ Failed</button>' +
+          '</span>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function liveTab(){
+    var L = state.live;
+    var teamA = getTeam(L.teamA), teamB = getTeam(L.teamB);
+    var options = activeTeams();
+    var roundOpts = ROUNDS.map(function(r){ return '<option value="'+r+'"'+(r===L.round?' selected':'')+'>'+r+' (Tier '+ROUND_TIER[r]+' scaling)</option>'; }).join('');
+    var optA = options.map(function(t){ return teamOption(t, L.teamA); }).join('');
+    var optB = options.map(function(t){ return teamOption(t, L.teamB); }).join('');
+
+    return '' +
+      '<div class="card">' +
+        '<h2>Match Setup <span class="h2r"><button class="btn small" data-act="reset-live">Reset VAR/Stadium counters</button></span></h2>' +
+        '<div class="row-between">' +
+          '<label class="f">Round<select data-act="pick" data-field="round" style="min-width:220px;">'+roundOpts+'</select></label>' +
+          '<label class="f">Team A<select data-act="pick" data-field="teamA">'+optA+'</select></label>' +
+          '<label class="f">Team B<select data-act="pick" data-field="teamB">'+optB+'</select></label>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="card">' +
+        '<h2>Goal Tracking, Discipline &amp; VAR</h2>' +
+        '<div class="matchup">' +
+          teamPanel(teamA, 'A') +
+          '<div class="vs">VS</div>' +
+          teamPanel(teamB, 'B') +
+        '</div>' +
+      '</div>' +
+
+      '<div class="card">' +
+        '<h2>Score Entry</h2>' +
+        '<div class="grid2">' +
+          '<div>' +
+            '<div class="scoreRow"><label>Regulation</label>' +
+              '<input type="number" id="regA" min="0" value="0"> &ndash; <input type="number" id="regB" min="0" value="0"></div>' +
+            '<div class="scoreRow"><label>Extra Time</label>' +
+              '<input type="number" id="etA" min="0" value="0"> &ndash; <input type="number" id="etB" min="0" value="0"></div>' +
+            '<div class="scoreRow"><label>Penalties</label>' +
+              '<input type="number" id="penA" min="0" value="0"> &ndash; <input type="number" id="penB" min="0" value="0"></div>' +
+          '</div>' +
+          '<div class="stack">' +
+            '<div class="muted" style="font-size:12.5px;line-height:1.7;">' +
+              '• +$'+GOAL_BONUS+'M per regulation/ET goal, credited to both teams<br>' +
+              '• Winner (highest Reg+ET+Pens) gets +$'+WIN_BONUS+'M<br>' +
+              '• Winner absorbs 100% of the loser’s powers, scaled to this round’s tier<br>' +
+              '• Loser is eliminated and moves to the Transfer Market' +
+            '</div>' +
+            '<button class="btn gold" data-act="save-match" style="align-self:flex-start;margin-top:6px;">Save Match &amp; Advance Winner</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function teamsTab(){
+    var rows = state.teams.map(function(t){
+      return '<tr class="'+(t.eliminated?'eliminated':'')+'">' +
+        '<td class="name">'+esc(t.flag)+' '+esc(t.name)+(t.suspended?' <span class="badge susp">susp</span>':'')+'</td>' +
+        '<td><select data-act="set-tier" data-team="'+t.id+'">' +
+          [1,2,3].map(function(n){ return '<option value="'+n+'"'+(n===t.tier?' selected':'')+'>T'+n+'</option>'; }).join('') +
+        '</select></td>' +
+        '<td><button class="btn small" data-act="toggle-host" data-team="'+t.id+'">'+(t.host?'🏟️ Host':'—')+'</button></td>' +
+        '<td class="mono money '+moneyClass(t.balance)+'">'+fmtMoney(t.balance)+
+          ' <button class="btn small" data-act="adjust" data-team="'+t.id+'" data-delta="1">+1</button>' +
+          '<button class="btn small" data-act="adjust" data-team="'+t.id+'" data-delta="-1">-1</button></td>' +
+        '<td>'+t.yellowCards+' <button class="btn small" data-act="yellow" data-team="'+t.id+'">+</button></td>' +
+        '<td>'+powerChips(t)+'</td>' +
+        '<td>'+(t.eliminated?'<span class="badge susp">Eliminated</span>':'<span class="badge t1" style="background:#274a2f;color:#7fe0a0;">Active</span>')+'</td>' +
+        '<td><button class="btn small danger" data-act="remove-team" data-team="'+t.id+'">Remove</button></td>' +
+      '</tr>';
+    }).join('');
+
+    return '' +
+      '<div class="card">' +
+        '<h2>Teams &amp; Bank</h2>' +
+        '<table><thead><tr><th>Team</th><th>Tier</th><th>Host</th><th>Balance</th><th>Yellows</th><th>Powers</th><th>Status</th><th></th></tr></thead>' +
+        '<tbody>'+rows+'</tbody></table>' +
+      '</div>' +
+      '<div class="card">' +
+        '<h2>Add Team</h2>' +
+        '<div class="row-between">' +
+          '<label class="f">Name<input type="text" id="newName" placeholder="Portugal"></label>' +
+          '<label class="f">Flag emoji<input type="text" id="newFlag" placeholder="🇵🇹" style="width:70px;"></label>' +
+          '<label class="f">Tier<select id="newTier"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>' +
+          '<label class="f">Host?<input type="checkbox" id="newHost" style="margin-top:8px;"></label>' +
+          '<label class="f">Power name<input type="text" id="newPower" placeholder="Star Strike"></label>' +
+          '<label class="f">Power rule (optional)<input type="text" id="newPowerDesc" placeholder="What it does" style="width:220px;"></label>' +
+          '<label class="f">Starting $<input type="number" id="newBalance" value="0" style="width:70px;"></label>' +
+          '<button class="btn gold" data-act="add-team" style="align-self:flex-end;">Add Team</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function marketTab(){
+    var elim = eliminatedTeams();
+    var buyers = activeTeams();
+    var buyerOpts = '<option value="">Buy for…</option>' + buyers.map(function(t){ return '<option value="'+t.id+'">'+esc(t.flag)+' '+esc(t.name)+'</option>'; }).join('');
+
+    if(!elim.length){
+      return '<div class="card"><h2>Transfer Market</h2><div class="empty">No eliminated teams yet — powers appear here for purchase once teams are knocked out.</div></div>';
+    }
+
+    var blocks = elim.map(function(from){
+      var rows = from.powers.map(function(p, idx){
+        var price = TRANSFER_PRICES[p.tier];
+        return '<tr><td><b>'+esc(p.name)+'</b><div class="muted" style="font-size:11px;">'+esc(p.source)+'</div></td>' +
+          '<td><span class="badge t'+p.tier+'">'+TIER_LABEL[p.tier]+'</span></td>' +
+          '<td class="mono">$'+price+'M</td>' +
+          '<td><select id="buyer-'+from.id+'-'+idx+'">'+buyerOpts+'</select> ' +
+          '<button class="btn small gold" data-act="buy-power" data-from="'+from.id+'" data-idx="'+idx+'" data-select="buyer-'+from.id+'-'+idx+'">Buy</button></td></tr>';
+      }).join('');
+      return '<div class="card"><h2>'+esc(from.flag)+' '+esc(from.name)+' <span class="h2r muted">eliminated</span></h2>' +
+        '<table><thead><tr><th>Power</th><th>Tier</th><th>Price</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+    }).join('');
+
+    return blocks;
+  }
+
+  function stadiumTab(){
+    var L = state.live;
+    var teamA = getTeam(L.teamA), teamB = getTeam(L.teamB);
+    var host = teamA && teamA.host && !teamB.host ? teamA : (teamB && teamB.host && !teamA.host ? teamB : null);
+    var target = host ? (host===teamA?teamB:teamA) : null;
+
+    if(!host){
+      return '<div class="card"><h2>Host Stadium Upgrade Shop</h2>' +
+        '<div class="empty">This shop applies to the current Live Match matchup. Go to <b>Live Match</b> and pick a host nation (Canada, USA or Mexico) against a non-host opponent to unlock upgrades.</div></div>';
+    }
+
+    var items = STADIUM_ITEMS.map(function(i){
+      var used = L.stadiumUsage[i.id] || 0;
+      var capped = i.limit != null && used >= i.limit;
+      return '<div class="card" style="margin-bottom:10px;">' +
+        '<div class="row-between">' +
+          '<div><b>'+i.flag+' '+i.label+'</b> — <span class="mono">$'+i.cost+'M</span> <span class="muted" style="font-size:11.5px;">('+i.per+')</span>' +
+          '<div class="muted" style="font-size:12px;margin-top:3px;">'+esc(i.desc)+'</div>' +
+          '<div class="muted" style="font-size:11.5px;margin-top:3px;">Used '+used+(i.limit!=null?('/'+i.limit):'')+' this match</div></div>' +
+          '<button class="btn small gold" data-act="buy-stadium" data-item="'+i.id+'" '+(capped?'disabled':'')+'>Deploy vs '+esc(target.name)+'</button>' +
+        '</div></div>';
+    }).join('');
+
+    return '<div class="card"><h2>Host Stadium Upgrade Shop <span class="h2r muted">'+esc(host.flag)+' '+esc(host.name)+' vs '+esc(target.flag)+' '+esc(target.name)+'</span></h2>' +
+      '<div class="muted" style="font-size:12.5px;margin-bottom:10px;">Spend '+esc(host.name)+'’s balance ('+fmtMoney(host.balance)+') on physical disruptions for this matchup.</div></div>' + items;
+  }
+
+  function bracketTab(){
+    var byRound = {};
+    ROUNDS.forEach(function(r){ byRound[r] = []; });
+    state.matches.forEach(function(m){ (byRound[m.round] = byRound[m.round]||[]).push(m); });
+
+    var bracketHtml = ROUNDS.map(function(r){
+      var ms = byRound[r] || [];
+      if(!ms.length) return '';
+      var cards = ms.map(function(m){
+        var a = getTeam(m.teamA), b = getTeam(m.teamB);
+        if(!a || !b) return '';
+        var totalA = m.regA+m.etA+m.penA, totalB = m.regB+m.etB+m.penB;
+        return '<div class="match-card"><div class="row">' +
+          '<span class="'+(m.winner===a.id?'winner':'')+'">'+esc(a.flag)+' '+esc(a.name)+'</span>' +
+          '<span class="mono">'+m.regA+(m.etA?('+'+m.etA+' et'):'')+(m.penA?(' ('+m.penA+' pen)'):'')+' &ndash; '+m.regB+(m.etB?('+'+m.etB+' et'):'')+(m.penB?(' ('+m.penB+' pen)'):'')+'</span>' +
+          '<span class="'+(m.winner===b.id?'winner':'')+'">'+esc(b.flag)+' '+esc(b.name)+'</span>' +
+        '</div></div>';
+      }).join('');
+      return '<div class="bracket-round"><h3>'+r+'</h3>'+cards+'</div>';
+    }).join('');
+
+    var activityHtml = state.activity.length ? state.activity.map(function(a){
+      var d = new Date(a.ts);
+      var time = d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+      return '<div class="activity-item"><span>'+esc(a.text)+'</span><span class="t">'+
+        (a.amount!=null ? '<span class="mono money '+moneyClass(a.amount)+'">'+fmtMoney(a.amount)+'</span> · ' : '') + time + '</span></div>';
+    }).join('') : '<div class="empty">No activity yet.</div>';
+
+    return '' +
+      '<div class="card"><h2>Bracket</h2>' + (bracketHtml || '<div class="empty">No matches saved yet — head to Live Match to log the first result.</div>') + '</div>' +
+      '<div class="card"><h2>Activity Log</h2>'+activityHtml+'</div>';
+  }
+
+  function rulesTab(){
+    return '' +
+    '<div class="card rule-sec"><h3>🎮 Dashboard Shortcuts</h3><ul>' +
+      '<li><b>Goal Tracking:</b> Type scores into the inputs and click Save. +$'+GOAL_BONUS+'M per goal, automatically.</li>' +
+      '<li><b>Advancing Teams:</b> Total goals (incl. Extra Time and Penalties) decide the winner, who gets +$'+WIN_BONUS+'M and absorbs the loser’s superpower.</li>' +
+      '<li><b>Discipline:</b> Click + next to a team to log a Yellow Card. Automatically deducts a -$'+YELLOW_FINE+'M fine.</li>' +
+    '</ul></div>' +
+    '<div class="card rule-sec"><h3>🎮 Core Gameplay Rules</h3><ul>' +
+      '<li><b>The 3-Flick Rule:</b> Up to 3 finger-flicks per turn to move, pass, or shoot.</li>' +
+      '<li><b>Turn Over:</b> Turn ends if you shoot, fly off the table, or use all 3 flicks.</li>' +
+      '<li><b>Match Duration:</b> 6 minutes total (two 3-minute halves).</li>' +
+      '<li><b>Extra Time:</b> If tied, play a 2-minute overtime (two 1-minute halves). No Golden Goal.</li>' +
+      '<li><b>Penalties:</b> Best-of-5 direct center flicks. Still tied → Sudden Death (1 kick each).</li>' +
+    '</ul></div>' +
+    '<div class="card rule-sec"><h3>🦹 Absorption Rule &amp; Transfers</h3><ul>' +
+      '<li><b>The Power Steal:</b> Eliminating an opponent permanently absorbs their superpower, stacking with your own.</li>' +
+      '<li><b>Power Scaling:</b> Stolen powers auto-upgrade to the current round’s tier (e.g. Quarter-Finals scale).</li>' +
+      '<li><b>Transfer Market:</b> Spend money between games to buy powers from eliminated teams — ' +
+        'Tier 1 (Underdogs) $8M, Tier 2 (Heavy Hitters, incl. Switzerland) $14M, Tier 3 (Elite Giants) $22M.</li>' +
+    '</ul></div>' +
+    '<div class="card rule-sec"><h3>🟥 Discipline &amp; Fouls</h3><ul>' +
+      '<li><b>Fouls:</b> Palm-pushing, double-touching, shaking the table, or scooping the ball.</li>' +
+      '<li>🟨 <b>Standard Foul</b> (Mid/Defensive Third): Indirect Free Kick. Defender’s goal-hand frozen flat.</li>' +
+      '<li>🟥 <b>Premium Foul</b> (Shooting Third / Palm Block): Penalty from center. Defender uses only 2 stationary fingers.</li>' +
+      '<li>📱 <b>VAR Challenge:</b> 1 per half. Fail → opponent gets +1 bonus flick next turn, you lose -$'+VAR_FAIL_FINE+'M.</li>' +
+      '<li>📋 <b>Suspension:</b> 2 Yellow Cards across the bracket disables that country’s power for the next match.</li>' +
+    '</ul></div>' +
+    '<div class="card rule-sec"><h3>🏟️ Host Stadium Upgrade Shop</h3><ul>' +
+      STADIUM_ITEMS.map(function(i){ return '<li>'+i.flag+' <b>'+i.label+'</b> ($'+i.cost+'M): '+i.desc+'</li>'; }).join('') +
+    '</ul></div>' +
+    '<div class="card rule-sec"><h3>🌍 Country Advantages</h3><ul>' +
+      COUNTRY_ADVANTAGES.map(function(c){ return '<li>'+c.flag+' <b>'+esc(c.name)+' — '+esc(c.power)+':</b> '+esc(c.desc)+'</li>'; }).join('') +
+    '</ul></div>';
+  }
+
+  /* ---------------- events ---------------- */
+
+  function wireGlobal(){
+    var app = document.getElementById('app');
+    app.onclick = function(e){
+      var el = e.target.closest('[data-act]');
+      if(!el) return;
+      var act = el.getAttribute('data-act');
+      switch(act){
+        case 'set-tab': setTab(el.getAttribute('data-tab')); break;
+        case 'save-match': saveMatch(); break;
+        case 'reset-live': resetLive(); break;
+        case 'var': useVar(el.getAttribute('data-side'), el.getAttribute('data-result')); break;
+        case 'yellow': addYellow(el.getAttribute('data-team')); break;
+        case 'toggle-host': toggleHost(el.getAttribute('data-team')); break;
+        case 'remove-team': removeTeam(el.getAttribute('data-team')); break;
+        case 'add-team': addTeam(); break;
+        case 'adjust': adjustBalance(el.getAttribute('data-team'), num(el.getAttribute('data-delta'))); break;
+        case 'buy-power': {
+          var sel = document.getElementById(el.getAttribute('data-select'));
+          buyPower(el.getAttribute('data-from'), num(el.getAttribute('data-idx')), sel ? sel.value : null);
+          break;
+        }
+        case 'buy-stadium': buyStadiumItem(el.getAttribute('data-item')); break;
+        case 'reset-tournament': resetTournament(); break;
+      }
+    };
+    app.onchange = function(e){
+      var el = e.target.closest('[data-act]');
+      if(!el) return;
+      var act = el.getAttribute('data-act');
+      if(act === 'pick'){ setLiveField(el.getAttribute('data-field'), el.value); }
+      else if(act === 'set-tier'){ setTier(el.getAttribute('data-team'), el.value); }
+    };
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
